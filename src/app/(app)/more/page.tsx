@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookOpenText,
   ChevronRight,
+  FileText,
   GraduationCap,
   MessageCircle,
   Settings,
@@ -18,6 +19,7 @@ const MORE_ITEMS = [
   { href: '/reading', label: 'Чтение', description: 'Короткие тексты для практики', icon: BookOpenText },
   { href: '/grammar', label: 'Грамматика', description: 'Темы от простого к сложному', icon: GraduationCap },
   { href: '/chat', label: 'Чат с ИИ', description: 'Практикуйте диалог', icon: MessageCircle },
+  { href: '/pdf', label: 'Материалы', description: 'PDF-прописи и карточки для печати', icon: FileText },
   { href: '/progress', label: 'Прогресс', description: 'Ваша статистика обучения', icon: BarChart3 },
   { href: '/settings', label: 'Настройки', description: 'Цель, уведомления, тема', icon: Settings },
 ] as const;
