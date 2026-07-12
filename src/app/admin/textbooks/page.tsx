@@ -10,6 +10,11 @@ import {
 
 export const metadata: Metadata = { title: 'Админ-панель · Учебники' };
 
+// Эта страница делает реальные запросы к БД (через репозиторий) — она
+// не должна пререндериться на этапе сборки, где DATABASE_URL может быть
+// ещё не настроен. Рендерится всегда по запросу.
+export const dynamic = 'force-dynamic';
+
 export default async function AdminTextbooksPage() {
   const [textbooks, generatedLessons] = await Promise.all([
     listTextbooks(),

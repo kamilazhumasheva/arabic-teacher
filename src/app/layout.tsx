@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 
 import './globals.css';
+import { env } from '@/shared/config/env';
 
 const inter = Inter({
   subsets: ['latin', 'cyrillic'],
@@ -10,6 +11,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: {
     default: 'Arabic App — изучение арабского языка',
     template: '%s · Arabic App',

@@ -1,6 +1,6 @@
 'use client';
 
-import { BookMarked, BookOpen, Grid2x2, Home, RotateCw } from 'lucide-react';
+import { BookMarked, BookOpen, Home, MoreHorizontal, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -11,7 +11,7 @@ const NAV_ITEMS = [
   { href: '/lesson', label: 'Урок', icon: BookOpen },
   { href: '/review', label: 'Повтор', icon: RotateCw },
   { href: '/vocabulary', label: 'Словарь', icon: BookMarked },
-  { href: '/more', label: 'Ещё', icon: Grid2x2 },
+  { href: '/more', label: 'Ещё', icon: MoreHorizontal },
 ] as const;
 
 /**

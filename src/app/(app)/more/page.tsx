@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import {
   BarChart3,
-  BookOpenText,
-  BookText,
+  Book,
   ChevronRight,
   FileText,
   GraduationCap,
+  Library,
   Mic,
   MessageCircle,
   Settings,
@@ -18,10 +18,10 @@ import { PageHeader } from '@/shared/ui/page-header';
 export const metadata: Metadata = { title: 'Ещё' };
 
 const MORE_ITEMS = [
-  { href: '/reading', label: 'Чтение', description: 'Короткие тексты для практики', icon: BookOpenText },
+  { href: '/reading', label: 'Чтение', description: 'Короткие тексты для практики', icon: Book },
   { href: '/grammar', label: 'Грамматика', description: 'Темы от простого к сложному', icon: GraduationCap },
   { href: '/voice', label: 'Голос', description: 'Практика произношения', icon: Mic },
-  { href: '/quran', label: 'Коран', description: 'Чтение и разбор аятов', icon: BookText },
+  { href: '/quran', label: 'Коран', description: 'Чтение и разбор аятов', icon: Library },
   { href: '/chat', label: 'Чат с ИИ', description: 'Практикуйте диалог', icon: MessageCircle },
   { href: '/pdf', label: 'Материалы', description: 'PDF-прописи и карточки для печати', icon: FileText },
   { href: '/progress', label: 'Прогресс', description: 'Ваша статистика обучения', icon: BarChart3 },

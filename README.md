@@ -121,6 +121,7 @@ src/
 - [`docs/AUTH.md`](./docs/AUTH.md) — модуль авторизации
 - [`docs/AI_TUTOR.md`](./docs/AI_TUTOR.md) — ИИ-преподаватель (Claude API)
 - [`docs/TEXTBOOKS.md`](./docs/TEXTBOOKS.md) — загрузка учебников и генерация уроков
+- [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) — чек-лист публикации
 - [`docs/ROADMAP.md`](./docs/ROADMAP.md) — фазы разработки
 
 ## Статус проекта
