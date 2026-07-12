@@ -1,6 +1,7 @@
 'use client';
 
-import { Bell, Globe, LogOut, Moon, Target } from 'lucide-react';
+import { Bell, Globe, LogOut, Moon, Shield, Target } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { signOutAction } from '@/features/auth/actions';
@@ -121,6 +122,14 @@ export function SettingsView() {
           ))}
         </div>
       </Card>
+
+      <Link
+        href="/admin"
+        className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 active:bg-slate-50"
+      >
+        <Shield className="h-4 w-4" />
+        Панель администратора
+      </Link>
 
       <form action={signOutAction}>
         <button

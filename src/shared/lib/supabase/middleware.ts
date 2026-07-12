@@ -3,6 +3,9 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { env } from '@/shared/config/env';
 
+// TODO: '/admin' здесь означает только «нужна сессия», НЕ проверку роли.
+// Перед реальным использованием — добавить проверку role === 'admin'
+// (см. TODO в src/app/admin/layout.tsx).
 const PROTECTED_PREFIXES = [
   '/dashboard',
   '/lesson',
@@ -17,6 +20,7 @@ const PROTECTED_PREFIXES = [
   '/pdf',
   '/voice',
   '/quran',
+  '/admin',
 ];
 const AUTH_PREFIXES = ['/login', '/register'];
 
