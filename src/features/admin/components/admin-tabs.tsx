@@ -9,6 +9,7 @@ const TABS = [
   { href: '/admin', label: 'Обзор' },
   { href: '/admin/users', label: 'Пользователи' },
   { href: '/admin/content', label: 'Контент' },
+  { href: '/admin/textbooks', label: 'Учебники' },
 ] as const;
 
 export function AdminTabs() {
@@ -23,7 +24,7 @@ export function AdminTabs() {
             key={tab.href}
             href={tab.href}
             className={cn(
-              'flex-1 rounded-full py-2 text-center text-sm font-medium transition-colors',
+              'flex-1 rounded-full py-2 text-center text-xs font-medium transition-colors',
               active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500',
             )}
           >

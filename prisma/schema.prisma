@@ -37,6 +37,7 @@ model User {
   streak     UserStreak?
   settings   UserSettings?
   homework   Homework[]
+  textbooks  Textbook[]
 
   @@map("users")
 }
@@ -222,4 +223,58 @@ model UserSettings {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_settings")
+}
+
+enum TextbookStatus {
+  PROCESSING
+  READY
+  FAILED
+}
+
+// Загруженный преподавателем/админом PDF учебника. Сырой файл лежит в
+// Supabase Storage (storagePath — путь в приватном бакете "textbooks"),
+// а extractedText — результат текстового слоя PDF, извлечённый на
+// сервере при загрузке (см. src/server/services/textbook.service.ts).
+model Textbook {
+  id            String         @id @default(cuid())
+  title         String
+  fileName      String         @map("file_name")
+  storagePath   String         @map("storage_path")
+  pageCount     Int?           @map("page_count")
+  extractedText String?        @map("extracted_text")
+  status        TextbookStatus @default(PROCESSING)
+  errorMessage  String?        @map("error_message")
+  uploadedById  String         @map("uploaded_by_id") @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  uploadedBy       User              @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  generatedLessons GeneratedLesson[]
+
+  @@map("textbooks")
+}
+
+enum GeneratedLessonStatus {
+  DRAFT
+  PUBLISHED
+  REJECTED
+}
+
+// Черновик урока, собранный ИИ из фрагмента текста учебника. content
+// хранит структурированный JSON (см. GeneratedLessonContent в
+// src/features/admin/schemas.ts): словарь, грамматические заметки,
+// задания. Публикация в реальные Course/Module/Lesson/VocabularyWord —
+// отдельный шаг ревью, пока не реализован (см. docs/TEXTBOOKS.md).
+model GeneratedLesson {
+  id         String                @id @default(cuid())
+  textbookId String                @map("textbook_id")
+  title      String
+  content    Json
+  status     GeneratedLessonStatus @default(DRAFT)
+  createdAt  DateTime              @default(now()) @map("created_at")
+  updatedAt  DateTime              @updatedAt @map("updated_at")
+
+  textbook Textbook @relation(fields: [textbookId], references: [id], onDelete: Cascade)
+
+  @@map("generated_lessons")
 }
