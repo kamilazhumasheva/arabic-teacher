@@ -14,6 +14,11 @@ const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),
+  // Не .min(1) — приложение должно запускаться и без ключа (например, в CI
+  // для сборки других страниц); ошибка появится только при обращении к
+  // ИИ-чату, см. src/shared/lib/anthropic/client.ts.
+  ANTHROPIC_API_KEY: z.string().optional(),
+  ANTHROPIC_MODEL: z.string().default('claude-sonnet-5'),
 });
 
 function loadEnv() {
@@ -24,6 +29,8 @@ function loadEnv() {
     DATABASE_URL: process.env.DATABASE_URL,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NODE_ENV: process.env.NODE_ENV,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
   });
 
   if (!parsed.success) {

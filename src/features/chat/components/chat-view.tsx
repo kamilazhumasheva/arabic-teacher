@@ -1,15 +1,10 @@
 'use client';
 
-import { Send, Sparkles } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Info, Send } from 'lucide-react';
+import { useState } from 'react';
 
-import { mockConversation, type ChatMessage } from '../mock-data';
+import { INITIAL_ASSISTANT_MESSAGE, type ChatMessage } from '../types';
 import { cn } from '@/shared/lib/utils';
-
-const DEMO_REPLIES = [
-  'Хорошая попытка! (В демо-режиме ИИ пока отвечает заготовленными фразами — живые ответы появятся в одной из следующих фаз.)',
-  'Записал. Когда подключим модель, здесь будет разбор ваших ошибок и подсказки по грамматике.',
-];
 
 function Bubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === 'user';
@@ -23,50 +18,78 @@ function Bubble({ message }: { message: ChatMessage }) {
             : 'rounded-bl-sm bg-slate-100 text-slate-800',
         )}
       >
-        <p className="leading-relaxed">{message.text}</p>
-        {message.arabic ? (
-          <p dir="rtl" lang="ar" className="font-arabic mt-1.5 text-xl">
-            {message.arabic}
-          </p>
-        ) : null}
+        {/* dir="auto" — браузер сам определяет направление построчно,
+            что нужно для ответов со смешанным русским и арабским текстом. */}
+        <p dir="auto" className="whitespace-pre-wrap leading-relaxed">
+          {message.text || '…'}
+        </p>
       </div>
     </div>
   );
 }
 
 export function ChatView() {
-  const [messages, setMessages] = useState<ChatMessage[]>(mockConversation);
+  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_ASSISTANT_MESSAGE]);
   const [input, setInput] = useState('');
-  const replyIndexRef = useRef(0);
+  const [isStreaming, setIsStreaming] = useState(false);
 
-  function handleSend() {
+  async function handleSend() {
     const text = input.trim();
-    if (!text) return;
+    if (!text || isStreaming) return;
 
-    const userMessage: ChatMessage = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      text,
-    };
+    const userMessage: ChatMessage = { id: `u-${Date.now()}`, role: 'user', text };
+    const assistantId = `a-${Date.now()}`;
+    const historyForApi = [...messages, userMessage];
+
+    setMessages([...historyForApi, { id: assistantId, role: 'assistant', text: '' }]);
     setInput('');
-    setMessages((prev) => [...prev, userMessage]);
+    setIsStreaming(true);
 
-    // Демо-ответ — заглушка до подключения реальной модели (Фаза 6+).
-    window.setTimeout(() => {
-      const reply = DEMO_REPLIES[replyIndexRef.current % DEMO_REPLIES.length];
-      replyIndexRef.current += 1;
-      setMessages((prev) => [
-        ...prev,
-        { id: `a-${Date.now()}`, role: 'assistant', text: reply ?? '' },
-      ]);
-    }, 500);
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: historyForApi.map((m) => ({ role: m.role, content: m.text })),
+        }),
+      });
+
+      if (!response.ok || !response.body) {
+        throw new Error(`request failed: ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        setMessages((prev) =>
+          prev.map((m) => (m.id === assistantId ? { ...m, text: m.text + chunk } : m)),
+        );
+      }
+    } catch (error) {
+      console.error('Chat request failed:', error);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId
+            ? { ...m, text: 'Не удалось получить ответ. Проверьте соединение и попробуйте ещё раз.' }
+            : m,
+        ),
+      );
+    } finally {
+      setIsStreaming(false);
+    }
   }
 
   return (
     <div className="flex h-[calc(100vh-9.5rem)] flex-col">
-      <div className="mb-3 flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-xs text-brand-700">
-        <Sparkles className="h-3.5 w-3.5 flex-shrink-0" />
-        Демо-режим — ответы заготовлены, живой ИИ-тьютор подключается позже.
+      <div className="mb-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-500">
+        <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
+        Ответы генерирует Claude по системному промпту преподавателя
+        (src/features/chat/system-prompt.ts). Если ответа нет — проверьте
+        ANTHROPIC_API_KEY на сервере.
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto pb-3">
@@ -86,13 +109,14 @@ export function ChatView() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Напишите сообщение…"
-          className="h-10 flex-1 rounded-full border border-slate-200 bg-white px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          disabled={isStreaming}
+          className="h-10 flex-1 rounded-full border border-slate-200 bg-white px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60"
         />
         <button
           type="submit"
           aria-label="Отправить"
           className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-600 text-white disabled:opacity-40"
-          disabled={!input.trim()}
+          disabled={!input.trim() || isStreaming}
         >
           <Send className="h-4 w-4" />
         </button>

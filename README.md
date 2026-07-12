@@ -50,7 +50,13 @@ npm run db:seed       # (опционально) наполнить демо-д�
 URL в Supabase Dashboard — шаги описаны в
 [`docs/AUTH.md`](./docs/AUTH.md).
 
-### 6. Запуск
+### 6. ИИ-преподаватель
+
+Добавьте `ANTHROPIC_API_KEY` в `.env.local` — без него приложение
+работает, но чат с ИИ отвечает ошибкой. Подробности —
+[`docs/AI_TUTOR.md`](./docs/AI_TUTOR.md).
+
+### 7. Запуск
 
 ```bash
 npm run dev
@@ -100,7 +106,7 @@ src/
 | `/review` | Повторение | тестовая очередь карточек SRS |
 | `/reading` | Чтение | тестовые тексты |
 | `/grammar` | Грамматика | тестовые темы |
-| `/chat` | Чат с ИИ | демо-диалог, ответы — заглушки |
+| `/chat` | Чат с ИИ | реальные ответы Claude API (см. `docs/AI_TUTOR.md`) |
 | `/progress` | Прогресс | тестовая статистика |
 | `/settings` | Настройки | локальное состояние + реальный выход из аккаунта |
 | `/more` | Ещё | ссылки на Чтение/Грамматику/Чат/Прогресс/Настройки |
@@ -113,6 +119,7 @@ src/
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — архитектура и стек
 - [`docs/DATABASE.md`](./docs/DATABASE.md) — модель данных
 - [`docs/AUTH.md`](./docs/AUTH.md) — модуль авторизации
+- [`docs/AI_TUTOR.md`](./docs/AI_TUTOR.md) — ИИ-преподаватель (Claude API)
 - [`docs/ROADMAP.md`](./docs/ROADMAP.md) — фазы разработки
 
 ## Статус проекта
