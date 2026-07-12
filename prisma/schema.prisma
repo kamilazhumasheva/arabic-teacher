@@ -1,0 +1,178 @@
+// Prisma schema — see docs/DATABASE.md for the conceptual data model.
+// Run `npm run db:generate` after editing this file.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum LessonType {
+  VOCABULARY
+  GRAMMAR
+  WRITING
+  LISTENING
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+// Mirrors the auth.users row created by Supabase Auth (id is the same UUID).
+model User {
+  id            String   @id @db.Uuid
+  email         String   @unique
+  displayName   String?  @map("display_name")
+  interfaceLang String   @default("ru") @map("interface_lang")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  progress   UserProgress[]
+  srsReviews SrsReview[]
+  streak     UserStreak?
+
+  @@map("users")
+}
+
+model Course {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  description String?
+  level       CourseLevel
+  orderIndex  Int         @default(0) @map("order_index")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  modules Module[]
+
+  @@map("courses")
+}
+
+model Module {
+  id         String   @id @default(cuid())
+  courseId   String   @map("course_id")
+  slug       String
+  title      String
+  orderIndex Int      @default(0) @map("order_index")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([courseId, slug])
+  @@map("modules")
+}
+
+model Lesson {
+  id         String     @id @default(cuid())
+  moduleId   String     @map("module_id")
+  slug       String
+  title      String
+  type       LessonType
+  orderIndex Int        @default(0) @map("order_index")
+  createdAt  DateTime   @default(now()) @map("created_at")
+
+  module   Module         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress UserProgress[]
+
+  @@unique([moduleId, slug])
+  @@map("lessons")
+}
+
+model VocabularyWord {
+  id             String   @id @default(cuid())
+  arabic         String
+  transliteration String
+  translationRu  String   @map("translation_ru")
+  audioAssetId   String?  @map("audio_asset_id")
+  level          CourseLevel @default(BEGINNER)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  audioAsset AudioAsset? @relation(fields: [audioAssetId], references: [id])
+  srsReviews SrsReview[]
+
+  @@map("vocabulary_words")
+}
+
+model GrammarTopic {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  explanation String
+  examples    Json?
+  level       CourseLevel @default(BEGINNER)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("grammar_topics")
+}
+
+model WritingExercise {
+  id             String   @id @default(cuid())
+  letter         String
+  strokeSequence Json     @map("stroke_sequence")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("writing_exercises")
+}
+
+model AudioAsset {
+  id         String   @id @default(cuid())
+  storagePath String  @map("storage_path")
+  speaker    String?
+  dialect    String   @default("msa")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  words VocabularyWord[]
+
+  @@map("audio_assets")
+}
+
+model UserProgress {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id") @db.Uuid
+  lessonId    String   @map("lesson_id")
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@map("user_progress")
+}
+
+// Spaced-repetition review state per user/word (SM-2 style fields to start).
+model SrsReview {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id") @db.Uuid
+  wordId         String   @map("word_id")
+  easeFactor     Float    @default(2.5) @map("ease_factor")
+  intervalDays   Int      @default(0) @map("interval_days")
+  repetitions    Int      @default(0)
+  nextReviewDate DateTime @map("next_review_date")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word VocabularyWord @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, wordId])
+  @@map("srs_reviews")
+}
+
+model UserStreak {
+  userId         String   @id @map("user_id") @db.Uuid
+  currentStreak  Int      @default(0) @map("current_streak")
+  longestStreak  Int      @default(0) @map("longest_streak")
+  lastActiveDate DateTime? @map("last_active_date")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_streaks")
+}
