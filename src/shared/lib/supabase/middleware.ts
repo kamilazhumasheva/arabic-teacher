@@ -3,9 +3,13 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { env } from '@/shared/config/env';
 
+const PROTECTED_PREFIXES = ['/dashboard'];
+const AUTH_PREFIXES = ['/login', '/register'];
+
 /**
- * Обновляет сессию Supabase на каждом запросе и синхронизирует cookies
- * между запросом и ответом. Вызывается из src/middleware.ts.
+ * Обновляет сессию Supabase на каждом запросе, синхронизирует cookies
+ * между запросом и ответом, и защищает приватные маршруты редиректом.
+ * Вызывается из src/middleware.ts.
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -32,7 +36,27 @@ export async function updateSession(request: NextRequest) {
   );
 
   // Обязательный вызов — обновляет истёкший auth-токен, если нужно.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname } = request.nextUrl;
+  const isProtectedRoute = PROTECTED_PREFIXES.some((prefix) =>
+    pathname.startsWith(prefix),
+  );
+  const isAuthRoute = AUTH_PREFIXES.some((prefix) =>
+    pathname.startsWith(prefix),
+  );
+
+  if (isProtectedRoute && !user) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('next', pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (isAuthRoute && user) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
 
   return response;
 }

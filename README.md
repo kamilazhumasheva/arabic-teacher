@@ -44,7 +44,13 @@ npm run db:push       # применить schema.prisma к базе
 npm run db:seed       # (опционально) наполнить демо-данными
 ```
 
-### 5. Запуск
+### 5. Авторизация
+
+Примените SQL-триггер синхронизации пользователей и настройте redirect
+URL в Supabase Dashboard — шаги описаны в
+[`docs/AUTH.md`](./docs/AUTH.md).
+
+### 6. Запуск
 
 ```bash
 npm run dev
@@ -69,8 +75,8 @@ npm run dev
 ```
 src/
 ├── app/               # маршруты Next.js (App Router) — тонкий слой
-├── features/          # UI и логика по доменам: vocabulary, grammar, srs,
-│                       writing-practice, audio, progress
+├── features/          # UI и логика по доменам: auth, vocabulary, grammar,
+│                       srs, writing-practice, audio, progress
 ├── server/
 │   ├── repositories/  # единственный слой, обращающийся к Prisma/Supabase
 │   └── services/      # бизнес-логика
@@ -83,6 +89,7 @@ src/
 
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — архитектура и стек
 - [`docs/DATABASE.md`](./docs/DATABASE.md) — модель данных
+- [`docs/AUTH.md`](./docs/AUTH.md) — модуль авторизации
 - [`docs/ROADMAP.md`](./docs/ROADMAP.md) — фазы разработки
 
 ## Статус проекта

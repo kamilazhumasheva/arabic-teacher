@@ -163,14 +163,16 @@ arabic-app/
 │   └── config.toml          # конфиг локального Supabase CLI
 ├── src/
 │   ├── app/                 # маршруты Next.js (App Router)
-│   │   ├── (auth)/          # вход, регистрация
-│   │   ├── (dashboard)/     # личный кабинет, прогресс
+│   │   ├── (auth)/          # вход, регистрация (layout + страницы)
+│   │   ├── auth/callback/   # обмен code на сессию после подтверждения email
+│   │   ├── dashboard/       # личный кабинет (защищён middleware)
 │   │   ├── courses/         # список курсов
 │   │   ├── vocabulary/      # экран повторения карточек
 │   │   ├── grammar/         # темы грамматики
 │   │   ├── writing/         # практика письма
 │   │   └── api/             # route handlers (например, /api/health)
 │   ├── features/            # UI и логика по доменам
+│   │   ├── auth/              # вход, регистрация, выход (Server Actions)
 │   │   ├── vocabulary/
 │   │   ├── grammar/
 │   │   ├── srs/              # алгоритм интервального повторения
