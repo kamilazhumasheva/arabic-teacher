@@ -5,6 +5,7 @@ import {
   ChevronRight,
   FileText,
   GraduationCap,
+  Mic,
   MessageCircle,
   Settings,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ export const metadata: Metadata = { title: 'Ещё' };
 const MORE_ITEMS = [
   { href: '/reading', label: 'Чтение', description: 'Короткие тексты для практики', icon: BookOpenText },
   { href: '/grammar', label: 'Грамматика', description: 'Темы от простого к сложному', icon: GraduationCap },
+  { href: '/voice', label: 'Голос', description: 'Практика произношения', icon: Mic },
   { href: '/chat', label: 'Чат с ИИ', description: 'Практикуйте диалог', icon: MessageCircle },
   { href: '/pdf', label: 'Материалы', description: 'PDF-прописи и карточки для печати', icon: FileText },
   { href: '/progress', label: 'Прогресс', description: 'Ваша статистика обучения', icon: BarChart3 },

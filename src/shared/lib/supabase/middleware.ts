@@ -15,6 +15,7 @@ const PROTECTED_PREFIXES = [
   '/settings',
   '/more',
   '/pdf',
+  '/voice',
 ];
 const AUTH_PREFIXES = ['/login', '/register'];
 
