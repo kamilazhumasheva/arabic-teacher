@@ -5,7 +5,8 @@
 
 ## Сущности
 
-- **User** — зеркало `auth.users` Supabase (тот же UUID), профиль пользователя.
+- **User** — зеркало `auth.users` Supabase (тот же UUID), базовый профиль
+  (email, отображаемое имя). Предпочтения — в отдельной `UserSettings`.
 - **Course → Module → Lesson** — иерархия курса. `Lesson` типизирован
   (`VOCABULARY | GRAMMAR | WRITING | LISTENING`).
 - **VocabularyWord** — слово: арабское написание, транслитерация, перевод,
@@ -18,11 +19,22 @@
   (алгоритм SM-2 на старте: `easeFactor`, `intervalDays`, `repetitions`,
   `nextReviewDate`).
 - **UserStreak** — текущая и лучшая серия дней подряд.
+- **Homework** — задание, назначенное пользователю (заголовок, описание,
+  срок, статус `PENDING | IN_PROGRESS | COMPLETED`), необязательно
+  привязанное к уроку. Отдельно от `UserProgress`, так как относится к
+  конкретной задаче с дедлайном, а не к прохождению урока целиком.
+- **UserSettings** — настройки пользователя (ежедневная цель в минутах,
+  уведомления, тёмная тема, язык интерфейса). Строка создаётся
+  автоматически при регистрации триггером БД (см. `docs/AUTH.md`).
 
 ## Связи
 
 - `User` 1—N `UserProgress` N—1 `Lesson`
 - `User` 1—N `SrsReview` N—1 `VocabularyWord`
+- `User` 1—N `Homework` N—1 `Lesson` (необязательная связь: `lessonId`
+  может быть `null` для заданий без привязки к конкретному уроку)
+- `User` 1—1 `UserSettings`
+- `User` 1—1 `UserStreak`
 - `Course` 1—N `Module` 1—N `Lesson`
 
 ## Почему PostgreSQL, а не NoSQL

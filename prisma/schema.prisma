@@ -26,16 +26,17 @@ enum CourseLevel {
 
 // Mirrors the auth.users row created by Supabase Auth (id is the same UUID).
 model User {
-  id            String   @id @db.Uuid
-  email         String   @unique
-  displayName   String?  @map("display_name")
-  interfaceLang String   @default("ru") @map("interface_lang")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  id          String   @id @db.Uuid
+  email       String   @unique
+  displayName String?  @map("display_name")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
   progress   UserProgress[]
   srsReviews SrsReview[]
   streak     UserStreak?
+  settings   UserSettings?
+  homework   Homework[]
 
   @@map("users")
 }
@@ -81,6 +82,7 @@ model Lesson {
 
   module   Module         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress UserProgress[]
+  homework Homework[]
 
   @@unique([moduleId, slug])
   @@map("lessons")
@@ -175,4 +177,49 @@ model UserStreak {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_streaks")
+}
+
+enum HomeworkStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+// Задания, назначенные пользователю поверх обычного прохождения уроков
+// (например, самостоятельно добавленные или заданные преподавателем через
+// админ-панель) — отдельная от UserProgress сущность, так как относится
+// не к прохождению урока целиком, а к конкретной задаче с дедлайном.
+model Homework {
+  id          String         @id @default(cuid())
+  userId      String         @map("user_id") @db.Uuid
+  lessonId    String?        @map("lesson_id")
+  title       String
+  description String?
+  dueDate     DateTime?      @map("due_date")
+  status      HomeworkStatus @default(PENDING)
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson? @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@map("homework")
+}
+
+// Настройки пользователя — отдельно от User, чтобы профиль (кто это) не
+// смешивался с предпочтениями (как приложение должно себя вести).
+// Строка создаётся автоматически триггером при регистрации, см.
+// supabase/migrations/0002_seed_user_settings_on_signup.sql
+model UserSettings {
+  userId               String   @id @map("user_id") @db.Uuid
+  dailyGoalMinutes     Int      @default(15) @map("daily_goal_minutes")
+  notificationsEnabled Boolean  @default(true) @map("notifications_enabled")
+  darkMode             Boolean  @default(false) @map("dark_mode")
+  interfaceLang        String   @default("ru") @map("interface_lang")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
 }

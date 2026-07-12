@@ -81,3 +81,21 @@ export async function signOutAction() {
   await supabase.auth.signOut();
   redirect('/login');
 }
+
+export async function signInWithGoogleAction(_formData: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+    },
+  });
+
+  if (error || !data?.url) {
+    redirect('/login?error=oauth_failed');
+  }
+
+  // На сервере supabase-js не может сам сделать window.location редирект
+  // (нет window) — возвращает URL провайдера, и мы редиректим вручную.
+  redirect(data.url);
+}
