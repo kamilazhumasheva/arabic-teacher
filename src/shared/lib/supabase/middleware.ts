@@ -3,7 +3,18 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { env } from '@/shared/config/env';
 
-const PROTECTED_PREFIXES = ['/dashboard'];
+const PROTECTED_PREFIXES = [
+  '/dashboard',
+  '/lesson',
+  '/vocabulary',
+  '/review',
+  '/reading',
+  '/grammar',
+  '/chat',
+  '/progress',
+  '/settings',
+  '/more',
+];
 const AUTH_PREFIXES = ['/login', '/register'];
 
 /**
