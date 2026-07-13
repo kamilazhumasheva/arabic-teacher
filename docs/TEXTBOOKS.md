@@ -19,9 +19,18 @@ GenerateLessonButton (на каждый готовый учебник)
             -> валидация ответа как строгого JSON (zod,
                  src/features/admin/schemas.ts)
             -> textbook.repository: сохранение GeneratedLesson (status DRAFT)
+
+PublishLessonButton (на каждый черновик со статусом DRAFT)
+  -> publishLessonAction (Server Action)
+       -> publishGeneratedLesson()  (тот же textbook.service.ts)
+            -> course.repository: общий курс "Материалы из учебников"
+                 (from-textbooks) -> модуль на учебник -> Lesson (VOCABULARY)
+            -> vocabulary.repository: создание VocabularyWord для каждого
+                 слова черновика (пропускает совпадения по написанию)
+            -> textbook.repository: GeneratedLesson.status = PUBLISHED
 ```
 
-Все операции с БД идут только через `src/server/repositories/textbook.repository.ts`
+Все операции с БД идут только через `src/server/repositories/*`
 (правило проекта — см. `docs/ARCHITECTURE.md`).
 
 ## Модель данных
@@ -60,11 +69,18 @@ GenerateLessonButton (на каждый готовый учебник)
   в `textbook.service.ts`) — этого достаточно для одного черновика урока,
   но не для чанкинга целой книги на много уроков. Полноценный пайплайн
   «разбить книгу на уроки по главам» — следующий шаг.
-- **Черновики не публикуются автоматически.** `GeneratedLesson` — это
-  черновик в отдельной таблице; экрана «одобрить и превратить в реальный
-  Course/Module/Lesson + VocabularyWord» пока нет. Сейчас черновик можно
-  только посмотреть в админ-панели.
-- **Нет проверки роли администратора** — как и весь `/admin`, доступ
-  ограничен только наличием сессии (см. TODO в `src/app/admin/layout.tsx`).
+- **Публикация переносит только словарь, не грамматику и задания.**
+  `publishGeneratedLesson()` создаёт реальные Course/Module/Lesson и
+  `VocabularyWord`, но `grammarNotes` и `exercises` из черновика никуда не
+  сохраняются — у модели `Lesson` нет поля для произвольного контента.
+  Полноценное хранение грамматики/заданий требует изменения схемы —
+  кандидат на отдельную задачу.
+- **Публикация необратима.** После публикации `GeneratedLesson` помечается
+  `PUBLISHED` и кнопка публикации скрывается; повторная публикация того же
+  черновика не создаёт вторую копию урока (см. проверку статуса в
+  `publishGeneratedLesson()`), но отмены/отката пока нет.
 - **Лимит размера файла** — 20 МБ (`MAX_FILE_SIZE_BYTES`), настраивается
   в `textbook.service.ts`.
+
+Доступ к `/admin` (и, соответственно, ко всему в этом документе) требует
+роли `ADMIN` — см. раздел «Роли и `/admin`» в `docs/AUTH.md`.

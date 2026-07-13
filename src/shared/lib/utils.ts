@@ -8,3 +8,14 @@ import { twMerge } from 'tailwind-merge';
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
+
+const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+/** Форматирует дату как "5 июля 2026" — единый вид дат в интерфейсе. */
+export function formatDate(date: Date): string {
+  return dateFormatter.format(date);
+}

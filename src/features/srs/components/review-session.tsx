@@ -4,42 +4,83 @@ import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { mockReviewQueue } from '../mock-data';
+import { submitReviewAction } from '../actions';
+import type { ReviewQueueItem, SrsRating } from '@/server/services/srs.service';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { cn } from '@/shared/lib/utils';
 
-const RATINGS = [
-  { label: 'Забыл', className: 'bg-red-50 text-red-700 hover:bg-red-100' },
-  { label: 'Трудно', className: 'bg-amber-50 text-amber-700 hover:bg-amber-100' },
-  { label: 'Помню', className: 'bg-brand-50 text-brand-700 hover:bg-brand-100' },
-  { label: 'Легко', className: 'bg-slate-100 text-slate-700 hover:bg-slate-200' },
-] as const;
+const RATINGS: { label: string; rating: SrsRating; className: string }[] = [
+  {
+    label: 'Забыл',
+    rating: 'again',
+    className: 'bg-red-50 text-red-700 hover:bg-red-100',
+  },
+  {
+    label: 'Трудно',
+    rating: 'hard',
+    className: 'bg-amber-50 text-amber-700 hover:bg-amber-100',
+  },
+  {
+    label: 'Помню',
+    rating: 'good',
+    className: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
+  },
+  {
+    label: 'Легко',
+    rating: 'easy',
+    className: 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+  },
+];
 
-export function ReviewSession() {
+export function ReviewSession({ initialQueue }: { initialQueue: ReviewQueueItem[] }) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [done, setDone] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const total = mockReviewQueue.length;
-  const card = mockReviewQueue[index];
+  const total = initialQueue.length;
+  const card = initialQueue[index];
+  const done = index >= total;
 
-  function handleRate() {
-    // TODO(Фаза 1): отправить оценку в src/server/services/srs — обновление
-    // easeFactor / intervalDays / nextReviewDate по алгоритму SM-2.
-    if (index + 1 >= total) {
-      setDone(true);
-    } else {
+  async function handleRate(rating: SrsRating) {
+    if (!card) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await submitReviewAction(card.wordId, rating);
       setIndex((i) => i + 1);
       setRevealed(false);
+    } catch (err) {
+      console.error('Failed to submit SRS review:', err);
+      setError('Не удалось сохранить оценку. Попробуйте ещё раз.');
+    } finally {
+      setSubmitting(false);
     }
+  }
+
+  if (total === 0) {
+    return (
+      <Card className="flex flex-col items-center gap-3 py-8 text-center">
+        <div className="bg-brand-50 flex h-14 w-14 items-center justify-center rounded-full">
+          <Check className="text-brand-600 h-7 w-7" />
+        </div>
+        <p className="text-lg font-semibold text-slate-900">Нечего повторять</p>
+        <p className="text-sm text-slate-500">
+          На сегодня карточек нет — загляните позже или добавьте новые слова.
+        </p>
+        <Link href="/dashboard" className="w-full">
+          <Button className="mt-2 w-full">На главную</Button>
+        </Link>
+      </Card>
+    );
   }
 
   if (done || !card) {
     return (
       <Card className="flex flex-col items-center gap-3 py-8 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50">
-          <Check className="h-7 w-7 text-brand-600" />
+        <div className="bg-brand-50 flex h-14 w-14 items-center justify-center rounded-full">
+          <Check className="text-brand-600 h-7 w-7" />
         </div>
         <p className="text-lg font-semibold text-slate-900">Повторение завершено</p>
         <p className="text-sm text-slate-500">Вы повторили {total} слов</p>
@@ -54,7 +95,7 @@ export function ReviewSession() {
     <div className="flex flex-col gap-4">
       <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
         <div
-          className="h-full rounded-full bg-brand-500 transition-all"
+          className="bg-brand-500 h-full rounded-full transition-all"
           style={{ width: `${(index / total) * 100}%` }}
         />
       </div>
@@ -79,7 +120,7 @@ export function ReviewSession() {
           )}
         >
           <p className="text-lg font-medium text-slate-800">
-            {revealed ? card.translationRu : '\u00A0'}
+            {revealed ? card.translationRu : ' '}
           </p>
         </div>
 
@@ -88,15 +129,18 @@ export function ReviewSession() {
         ) : null}
       </button>
 
+      {error ? <p className="text-center text-xs text-red-600">{error}</p> : null}
+
       {revealed ? (
         <div className="grid grid-cols-4 gap-2">
           {RATINGS.map((r) => (
             <button
-              key={r.label}
+              key={r.rating}
               type="button"
-              onClick={handleRate}
+              disabled={submitting}
+              onClick={() => handleRate(r.rating)}
               className={cn(
-                'rounded-xl py-3 text-xs font-medium transition-colors',
+                'rounded-xl py-3 text-xs font-medium transition-colors disabled:opacity-50',
                 r.className,
               )}
             >

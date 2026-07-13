@@ -5,17 +5,9 @@ import { redirect } from 'next/navigation';
 import { env } from '@/shared/config/env';
 import { createClient } from '@/shared/lib/supabase/server';
 
+import type { AuthActionState } from './action-state';
 import { translateAuthError } from './errors';
 import { signInSchema, signUpSchema } from './schemas';
-
-export interface AuthActionState {
-  error: string | null;
-  success?: string | null;
-}
-
-const initialAuthState: AuthActionState = { error: null };
-
-export { initialAuthState };
 
 export async function signInAction(
   _prevState: AuthActionState,
@@ -71,8 +63,7 @@ export async function signUpAction(
 
   return {
     error: null,
-    success:
-      'Проверьте почту — мы отправили ссылку для подтверждения регистрации.',
+    success: 'Проверьте почту — мы отправили ссылку для подтверждения регистрации.',
   };
 }
 

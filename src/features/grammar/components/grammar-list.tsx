@@ -3,17 +3,31 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
-import { levelLabels, mockGrammarTopics, type GrammarTopic } from '../mock-data';
+import type { GrammarTopicView } from '@/server/services/grammar.service';
 import { Badge } from '@/shared/ui/badge';
 import { Card } from '@/shared/ui/card';
 import { cn } from '@/shared/lib/utils';
 
-export function GrammarList() {
+const LEVEL_LABELS: Record<GrammarTopicView['level'], string> = {
+  BEGINNER: 'Новичок',
+  INTERMEDIATE: 'Средний',
+  ADVANCED: 'Продвинутый',
+};
+
+export function GrammarList({ topics }: { topics: GrammarTopicView[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
+
+  if (topics.length === 0) {
+    return (
+      <Card className="py-8 text-center text-sm text-slate-400">
+        Темы грамматики пока не добавлены
+      </Card>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
-      {mockGrammarTopics.map((topic) => (
+      {topics.map((topic) => (
         <TopicCard
           key={topic.id}
           topic={topic}
@@ -32,7 +46,7 @@ function TopicCard({
   open,
   onToggle,
 }: {
-  topic: GrammarTopic;
+  topic: GrammarTopicView;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -46,7 +60,7 @@ function TopicCard({
         <div>
           <p className="font-medium text-slate-900">{topic.title}</p>
           <Badge variant="neutral" className="mt-1.5">
-            {levelLabels[topic.level]}
+            {LEVEL_LABELS[topic.level]}
           </Badge>
         </div>
         <ChevronDown
@@ -67,7 +81,9 @@ function TopicCard({
                   <p dir="rtl" lang="ar" className="font-arabic text-xl text-slate-900">
                     {example.arabic}
                   </p>
-                  <span className="text-xs text-slate-400">{example.transliteration}</span>
+                  <span className="text-xs text-slate-400">
+                    {example.transliteration}
+                  </span>
                 </div>
                 <p className="mt-0.5 text-sm text-slate-600">{example.translationRu}</p>
               </div>

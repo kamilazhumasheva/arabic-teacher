@@ -3,7 +3,7 @@
 import { Check, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { levelLabels, mockWords, type MockWord } from '../mock-data';
+import type { VocabularyWordView } from '@/server/services/vocabulary.service';
 import { Badge } from '@/shared/ui/badge';
 import { Card } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
@@ -17,12 +17,18 @@ const FILTERS = [
 
 type Filter = (typeof FILTERS)[number]['value'];
 
-export function VocabularyList() {
+const LEVEL_LABELS: Record<VocabularyWordView['level'], string> = {
+  BEGINNER: 'Новичок',
+  INTERMEDIATE: 'Средний',
+  ADVANCED: 'Продвинутый',
+};
+
+export function VocabularyList({ words }: { words: VocabularyWordView[] }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
 
-  const words = useMemo(() => {
-    return mockWords.filter((word) => {
+  const filteredWords = useMemo(() => {
+    return words.filter((word) => {
       if (filter === 'learned' && !word.learned) return false;
       if (filter === 'new' && word.learned) return false;
       if (!query.trim()) return true;
@@ -33,12 +39,12 @@ export function VocabularyList() {
         word.arabic.includes(q)
       );
     });
-  }, [query, filter]);
+  }, [words, query, filter]);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -66,14 +72,14 @@ export function VocabularyList() {
       </div>
 
       <p className="text-xs text-slate-400">
-        {words.length} {words.length === 1 ? 'слово' : 'слов'}
+        {filteredWords.length} {filteredWords.length === 1 ? 'слово' : 'слов'}
       </p>
 
       <div className="flex flex-col gap-2.5">
-        {words.map((word) => (
+        {filteredWords.map((word) => (
           <WordRow key={word.id} word={word} />
         ))}
-        {words.length === 0 ? (
+        {filteredWords.length === 0 ? (
           <Card className="py-8 text-center text-sm text-slate-400">
             Ничего не найдено
           </Card>
@@ -83,7 +89,7 @@ export function VocabularyList() {
   );
 }
 
-function WordRow({ word }: { word: MockWord }) {
+function WordRow({ word }: { word: VocabularyWordView }) {
   return (
     <Card className="flex items-center justify-between gap-3">
       <div>
@@ -96,9 +102,9 @@ function WordRow({ word }: { word: MockWord }) {
         <p className="mt-0.5 text-sm text-slate-600">{word.translationRu}</p>
       </div>
       <div className="flex flex-shrink-0 flex-col items-end gap-1.5">
-        <Badge variant="neutral">{levelLabels[word.level]}</Badge>
+        <Badge variant="neutral">{LEVEL_LABELS[word.level]}</Badge>
         {word.learned ? (
-          <span className="flex items-center gap-1 text-xs text-brand-600">
+          <span className="text-brand-600 flex items-center gap-1 text-xs">
             <Check className="h-3.5 w-3.5" /> изучено
           </span>
         ) : null}

@@ -8,14 +8,12 @@ import { FormMessage } from '@/shared/ui/form-message';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 
-import { initialAuthState, signUpAction } from '../actions';
+import { initialAuthState } from '../action-state';
+import { signUpAction } from '../actions';
 import { GoogleSignInButton, OrDivider } from './oauth-buttons';
 
 export function RegisterForm() {
-  const [state, formAction, isPending] = useActionState(
-    signUpAction,
-    initialAuthState,
-  );
+  const [state, formAction, isPending] = useActionState(signUpAction, initialAuthState);
 
   if (state.success) {
     return <FormMessage type="success">{state.success}</FormMessage>;
@@ -39,13 +37,7 @@ export function RegisterForm() {
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-          />
+          <Input id="email" name="email" type="email" autoComplete="email" required />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="password">Пароль</Label>
@@ -78,7 +70,7 @@ export function RegisterForm() {
 
         <p className="text-center text-sm text-slate-500">
           Уже есть аккаунт?{' '}
-          <Link href="/login" className="font-medium text-brand-600 hover:underline">
+          <Link href="/login" className="text-brand-600 font-medium hover:underline">
             Войти
           </Link>
         </p>

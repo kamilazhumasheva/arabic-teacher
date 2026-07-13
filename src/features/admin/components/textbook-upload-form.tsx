@@ -2,7 +2,8 @@
 
 import { useActionState } from 'react';
 
-import { initialUploadState, uploadTextbookAction } from '../actions';
+import { initialUploadState } from '../action-state';
+import { uploadTextbookAction } from '../actions';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { FormMessage } from '@/shared/ui/form-message';
@@ -49,8 +50,8 @@ export function TextbookUploadForm() {
         </Button>
       </form>
       <p className="mt-2 text-xs text-slate-400">
-        До 20 МБ. Текст извлекается автоматически; учебники-сканы без
-        текстового слоя (фото страниц) пока распознать нельзя.
+        До 20 МБ. Текст извлекается автоматически; учебники-сканы без текстового слоя
+        (фото страниц) пока распознать нельзя.
       </p>
     </Card>
   );

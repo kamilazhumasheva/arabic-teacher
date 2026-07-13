@@ -3,25 +3,38 @@
 import { ChevronDown, Info } from 'lucide-react';
 import { useState } from 'react';
 
-import { mockSurahs, revelationLabels, type Surah } from '../mock-data';
+import type { SurahView } from '@/server/services/quran.service';
 import { Badge } from '@/shared/ui/badge';
 import { Card } from '@/shared/ui/card';
 import { cn } from '@/shared/lib/utils';
 
-export function QuranList() {
-  const [openId, setOpenId] = useState<string | null>(mockSurahs[0]?.id ?? null);
+const REVELATION_LABELS: Record<SurahView['revelation'], string> = {
+  MECCAN: 'Мекканская',
+  MEDINAN: 'Мединская',
+};
+
+export function QuranList({ surahs }: { surahs: SurahView[] }) {
+  const [openId, setOpenId] = useState<string | null>(surahs[0]?.id ?? null);
+
+  if (surahs.length === 0) {
+    return (
+      <Card className="py-8 text-center text-sm text-slate-400">
+        Суры пока не добавлены
+      </Card>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-start gap-2 rounded-2xl bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-500">
         <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
         <span>
-          Пересказ рядом с аятами — учебный, а не богословский перевод; он
-          помогает понять общий смысл слов при чтении.
+          Пересказ рядом с аятами — учебный, а не богословский перевод; он помогает понять
+          общий смысл слов при чтении.
         </span>
       </div>
 
-      {mockSurahs.map((surah) => (
+      {surahs.map((surah) => (
         <SurahCard
           key={surah.id}
           surah={surah}
@@ -40,7 +53,7 @@ function SurahCard({
   open,
   onToggle,
 }: {
-  surah: Surah;
+  surah: SurahView;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -64,7 +77,7 @@ function SurahCard({
             </div>
             <div className="mt-1 flex items-center gap-2 text-xs text-slate-400">
               <span>{surah.nameRu}</span>
-              <Badge variant="neutral">{revelationLabels[surah.revelation]}</Badge>
+              <Badge variant="neutral">{REVELATION_LABELS[surah.revelation]}</Badge>
               <span>{surah.verseCount} аятов</span>
             </div>
           </div>
@@ -83,11 +96,15 @@ function SurahCard({
             <div className="flex flex-col gap-4">
               {surah.verses.map((verse) => (
                 <div key={verse.number} className="flex gap-3">
-                  <span className="mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-brand-50 text-[10px] font-medium text-brand-700">
+                  <span className="bg-brand-50 text-brand-700 mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-medium">
                     {verse.number}
                   </span>
                   <div>
-                    <p dir="rtl" lang="ar" className="font-arabic text-2xl leading-relaxed text-slate-900">
+                    <p
+                      dir="rtl"
+                      lang="ar"
+                      className="font-arabic text-2xl leading-relaxed text-slate-900"
+                    >
                       {verse.arabic}
                     </p>
                     <p className="mt-1 text-xs text-slate-400">{verse.transliteration}</p>

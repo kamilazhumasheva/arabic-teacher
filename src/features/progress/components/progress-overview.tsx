@@ -3,23 +3,34 @@ import { Award, Flame, Target } from 'lucide-react';
 import { mockActivityGrid, mockSkillProgress, mockStats } from '../mock-stats';
 import { Card } from '@/shared/ui/card';
 
-const STAT_ITEMS = [
-  { icon: Flame, label: 'Серия дней', value: `${mockStats.currentStreak}` },
-  { icon: Award, label: 'Лучшая серия', value: `${mockStats.longestStreak}` },
-  { icon: Target, label: 'Точность', value: `${mockStats.accuracyPercent}%` },
-];
+export interface ProgressOverviewProps {
+  currentStreak: number;
+  longestStreak: number;
+  wordsLearned: number;
+  wordsTotal: number;
+}
 
-export function ProgressOverview() {
-  const wordsPercent = Math.round(
-    (mockStats.wordsLearned / mockStats.wordsTotal) * 100,
-  );
+export function ProgressOverview({
+  currentStreak,
+  longestStreak,
+  wordsLearned,
+  wordsTotal,
+}: ProgressOverviewProps) {
+  const statItems = [
+    { icon: Flame, label: 'Серия дней', value: `${currentStreak}` },
+    { icon: Award, label: 'Лучшая серия', value: `${longestStreak}` },
+    // Точность ответов пока не считается (нет хранения "правильно/неправильно"
+    // по попытке, только производное состояние SM-2) — остаётся условной.
+    { icon: Target, label: 'Точность', value: `${mockStats.accuracyPercent}%` },
+  ];
+  const wordsPercent = wordsTotal > 0 ? Math.round((wordsLearned / wordsTotal) * 100) : 0;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-3 gap-2.5">
-        {STAT_ITEMS.map(({ icon: Icon, label, value }) => (
+        {statItems.map(({ icon: Icon, label, value }) => (
           <Card key={label} className="flex flex-col items-center gap-1 py-4 text-center">
-            <Icon className="h-4 w-4 text-brand-500" />
+            <Icon className="text-brand-500 h-4 w-4" />
             <p className="text-lg font-semibold text-slate-900">{value}</p>
             <p className="text-[11px] text-slate-400">{label}</p>
           </Card>
@@ -30,12 +41,12 @@ export function ProgressOverview() {
         <div className="mb-2 flex items-center justify-between text-sm">
           <span className="font-medium text-slate-700">Слов изучено</span>
           <span className="text-slate-500">
-            {mockStats.wordsLearned} / {mockStats.wordsTotal}
+            {wordsLearned} / {wordsTotal}
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-brand-500"
+            className="bg-brand-500 h-full rounded-full"
             style={{ width: `${wordsPercent}%` }}
           />
         </div>
@@ -52,7 +63,7 @@ export function ProgressOverview() {
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-brand-400"
+                  className="bg-brand-400 h-full rounded-full"
                   style={{ width: `${skill.percent}%` }}
                 />
               </div>

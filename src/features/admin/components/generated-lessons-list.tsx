@@ -1,10 +1,23 @@
-import type { GeneratedLesson, Textbook } from '@prisma/client';
+import type { GeneratedLesson, GeneratedLessonStatus, Textbook } from '@prisma/client';
 
 import type { GeneratedLessonContent } from '../schemas';
-import { Badge } from '@/shared/ui/badge';
+import { PublishLessonButton } from './publish-lesson-button';
+import { Badge, type BadgeProps } from '@/shared/ui/badge';
 import { Card } from '@/shared/ui/card';
 
 type LessonWithTextbook = GeneratedLesson & { textbook: Textbook };
+
+const STATUS_LABELS: Record<GeneratedLessonStatus, string> = {
+  DRAFT: 'черновик',
+  PUBLISHED: 'опубликован',
+  REJECTED: 'отклонён',
+};
+
+const STATUS_VARIANTS: Record<GeneratedLessonStatus, BadgeProps['variant']> = {
+  DRAFT: 'warning',
+  PUBLISHED: 'default',
+  REJECTED: 'neutral',
+};
 
 export function GeneratedLessonsList({ lessons }: { lessons: LessonWithTextbook[] }) {
   return (
@@ -29,7 +42,9 @@ export function GeneratedLessonsList({ lessons }: { lessons: LessonWithTextbook[
                       из «{lesson.textbook.title}»
                     </p>
                   </div>
-                  <Badge variant="warning">черновик</Badge>
+                  <Badge variant={STATUS_VARIANTS[lesson.status]}>
+                    {STATUS_LABELS[lesson.status]}
+                  </Badge>
                 </div>
                 {content.summary ? (
                   <p className="mt-2 text-xs text-slate-500">{content.summary}</p>
@@ -37,6 +52,9 @@ export function GeneratedLessonsList({ lessons }: { lessons: LessonWithTextbook[
                 <p className="mt-2 text-xs text-slate-400">
                   Слов: {content.vocabulary.length} · заданий: {content.exercises.length}
                 </p>
+                {lesson.status === 'DRAFT' ? (
+                  <PublishLessonButton generatedLessonId={lesson.id} />
+                ) : null}
               </Card>
             );
           })

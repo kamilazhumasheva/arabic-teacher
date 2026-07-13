@@ -3,7 +3,8 @@
 import { Sparkles } from 'lucide-react';
 import { useActionState } from 'react';
 
-import { generateLessonAction, initialGenerateLessonState } from '../actions';
+import { initialGenerateLessonState } from '../action-state';
+import { generateLessonAction } from '../actions';
 import { FormMessage } from '@/shared/ui/form-message';
 
 export function GenerateLessonButton({ textbookId }: { textbookId: string }) {

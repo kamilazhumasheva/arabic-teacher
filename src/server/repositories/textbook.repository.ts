@@ -59,3 +59,17 @@ export function listGeneratedLessons() {
     include: { textbook: true },
   });
 }
+
+export function getGeneratedLessonById(id: string) {
+  return prisma.generatedLesson.findUnique({
+    where: { id },
+    include: { textbook: true },
+  });
+}
+
+export function markGeneratedLessonPublished(id: string) {
+  return prisma.generatedLesson.update({
+    where: { id },
+    data: { status: 'PUBLISHED' },
+  });
+}

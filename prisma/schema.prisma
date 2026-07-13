@@ -24,20 +24,32 @@ enum CourseLevel {
   ADVANCED
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Revelation {
+  MECCAN
+  MEDINAN
+}
+
 // Mirrors the auth.users row created by Supabase Auth (id is the same UUID).
 model User {
   id          String   @id @db.Uuid
   email       String   @unique
   displayName String?  @map("display_name")
+  role        Role     @default(USER)
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  progress   UserProgress[]
-  srsReviews SrsReview[]
-  streak     UserStreak?
-  settings   UserSettings?
-  homework   Homework[]
-  textbooks  Textbook[]
+  progress     UserProgress[]
+  srsReviews   SrsReview[]
+  streak       UserStreak?
+  settings     UserSettings?
+  homework     Homework[]
+  textbooks    Textbook[]
+  chatMessages ChatMessage[]
 
   @@map("users")
 }
@@ -79,6 +91,12 @@ model Lesson {
   title      String
   type       LessonType
   orderIndex Int        @default(0) @map("order_index")
+  // Интерактивные задания урока (выбор варианта / аудирование) — JSON,
+  // необязательное поле: не у всех типов урока есть такой плеер (например,
+  // WRITING использует WritingExercise). Форма — LessonExercise[] в
+  // src/features/lesson/schemas.ts. Урок без валидных exercises не может
+  // быть выбран как «урок дня», см. lesson.service.ts.
+  exercises  Json?
   createdAt  DateTime   @default(now()) @map("created_at")
 
   module   Module         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
@@ -114,6 +132,41 @@ model GrammarTopic {
   createdAt   DateTime @default(now()) @map("created_at")
 
   @@map("grammar_topics")
+}
+
+// Короткий текст для практики чтения. sentences хранит массив
+// { arabic, translationRu } (см. GrammarTopic.examples для того же
+// паттерна с Json-полем) — предложение как минимальная единица, а не
+// текст целиком, чтобы построчно показывать/скрывать перевод в UI.
+model ReadingPassage {
+  id               String      @id @default(cuid())
+  slug             String      @unique
+  title            String
+  level            CourseLevel @default(BEGINNER)
+  estimatedMinutes Int         @default(3) @map("estimated_minutes")
+  sentences        Json
+  createdAt        DateTime    @default(now()) @map("created_at")
+
+  @@map("reading_passages")
+}
+
+// Учебная подборка сур для чтения — вне рамок функций первой очереди из
+// PRD, отдельный справочник как GrammarTopic/ReadingPassage. verses —
+// null означает «текст аятов для этой суры ещё не добавлен» (легитимное
+// состояние, как GrammarTopic.examples), а не повреждённые данные —
+// meaning в каждом стихе учебный пересказ, а не официальный перевод.
+model Surah {
+  id                  String     @id @default(cuid())
+  number              Int        @unique
+  nameArabic          String     @map("name_arabic")
+  nameTransliteration String     @map("name_transliteration")
+  nameRu              String     @map("name_ru")
+  verseCount          Int        @map("verse_count")
+  revelation          Revelation
+  verses              Json?
+  createdAt           DateTime   @default(now()) @map("created_at")
+
+  @@map("surahs")
 }
 
 model WritingExercise {
@@ -264,7 +317,8 @@ enum GeneratedLessonStatus {
 // хранит структурированный JSON (см. GeneratedLessonContent в
 // src/features/admin/schemas.ts): словарь, грамматические заметки,
 // задания. Публикация в реальные Course/Module/Lesson/VocabularyWord —
-// отдельный шаг ревью, пока не реализован (см. docs/TEXTBOOKS.md).
+// отдельный шаг ревью, см. publishGeneratedLesson() в
+// src/server/services/textbook.service.ts.
 model GeneratedLesson {
   id         String                @id @default(cuid())
   textbookId String                @map("textbook_id")
@@ -277,4 +331,25 @@ model GeneratedLesson {
   textbook Textbook @relation(fields: [textbookId], references: [id], onDelete: Cascade)
 
   @@map("generated_lessons")
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+// Сообщение чата с ИИ-преподавателем. Персональная переписка одного
+// пользователя с ассистентом — не общий тред, поэтому достаточно userId
+// без отдельного chatId (см. docs/AI_TUTOR.md).
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id") @db.Uuid
+  role      ChatRole
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("chat_messages")
 }
