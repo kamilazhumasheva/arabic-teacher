@@ -99,10 +99,19 @@ ADMIN_EMAIL=you@example.com npm run db:seed
 ```bash
 npm run db:push   # создаёт таблицы, включая public.users и public.user_settings
 # затем выполнить по порядку в Supabase Dashboard -> SQL Editor
-# (или через supabase db push, если используется Supabase CLI):
+# (или через prisma db execute --schema prisma/schema.prisma --file <путь>):
 #   supabase/migrations/0001_handle_new_user.sql
 #   supabase/migrations/0002_seed_user_settings_on_signup.sql
 ```
+
+**Первый прогон на реальном проекте нашёл баг** (исправлен в обоих
+файлах): исходный `INSERT` не заполнял `updated_at`. Для Prisma-поля
+`@updatedAt` (в отличие от `@default(now())` на `createdAt`) нет
+DEFAULT на уровне колонки — это чисто клиентская логика Prisma. Без
+явного `updated_at = now()` в `INSERT` регистрация падала с `500`
+(`null value in column "updated_at" violates not-null constraint`) —
+то есть регистрация была сломана с самого начала, просто это не
+проверялось на реальной базе.
 
 ## Известные ограничения / что дальше
 

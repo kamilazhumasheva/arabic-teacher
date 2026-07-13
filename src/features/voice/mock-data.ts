@@ -6,10 +6,25 @@ export interface VoicePhrase {
 }
 
 export const mockVoicePhrases: VoicePhrase[] = [
-  { id: 'v1', arabic: 'مرحبا', transliteration: 'marḥaban', translationRu: 'привет' },
-  { id: 'v2', arabic: 'كيف حالك؟', transliteration: 'kayfa ḥāluk', translationRu: 'как дела?' },
-  { id: 'v3', arabic: 'شكرا جزيلا', transliteration: 'shukran jazīlan', translationRu: 'большое спасибо' },
-  { id: 'v4', arabic: 'أين المحطة؟', transliteration: 'ayna al-maḥaṭṭa', translationRu: 'где станция?' },
+  { id: 'v1', arabic: 'مَرْحَبًا', transliteration: 'marḥaban', translationRu: 'привет' },
+  {
+    id: 'v2',
+    arabic: 'كَيْفَ حَالُك؟',
+    transliteration: 'kayfa ḥāluk',
+    translationRu: 'как дела?',
+  },
+  {
+    id: 'v3',
+    arabic: 'شُكْرًا جَزِيلًا',
+    transliteration: 'shukran jazīlan',
+    translationRu: 'большое спасибо',
+  },
+  {
+    id: 'v4',
+    arabic: 'أَيْنَ المَحَطَّة؟',
+    transliteration: 'ayna al-maḥaṭṭa',
+    translationRu: 'где станция?',
+  },
 ];
 
 export interface VoiceAttempt {
@@ -20,7 +35,7 @@ export interface VoiceAttempt {
 }
 
 export const mockVoiceHistory: VoiceAttempt[] = [
-  { id: 'a1', phraseArabic: 'مرحبا', score: 91, timestamp: 'сегодня, 09:14' },
-  { id: 'a2', phraseArabic: 'شكرا', score: 76, timestamp: 'вчера, 20:02' },
-  { id: 'a3', phraseArabic: 'مع السلامة', score: 84, timestamp: 'вчера, 19:58' },
+  { id: 'a1', phraseArabic: 'مَرْحَبًا', score: 91, timestamp: 'сегодня, 09:14' },
+  { id: 'a2', phraseArabic: 'شُكْرًا', score: 76, timestamp: 'вчера, 20:02' },
+  { id: 'a3', phraseArabic: 'مَعَ السَّلَامَة', score: 84, timestamp: 'вчера, 19:58' },
 ];

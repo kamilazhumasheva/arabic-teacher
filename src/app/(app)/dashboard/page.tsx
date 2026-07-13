@@ -124,7 +124,7 @@ export default async function DashboardPage() {
       </Card>
 
       <p dir="rtl" lang="ar" className="font-arabic text-center text-lg text-slate-400">
-        استمر، أنت تتقدم
+        اسْتَمِرَّ، أَنْتَ تَتَقَدَّم
       </p>
     </div>
   );

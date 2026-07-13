@@ -9,6 +9,9 @@ import type { AuthActionState } from './action-state';
 import { translateAuthError } from './errors';
 import { signInSchema, signUpSchema } from './schemas';
 
+const NETWORK_ERROR_MESSAGE =
+  'Не удалось связаться с сервером. Проверьте соединение и попробуйте ещё раз.';
+
 export async function signInAction(
   _prevState: AuthActionState,
   formData: FormData,
@@ -23,10 +26,20 @@ export async function signInAction(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
 
-  if (error) {
-    return { error: translateAuthError(error.message) };
+  // signInWithPassword может не вернуть {error}, а бросить исключение
+  // (например, при кратковременном сетевом сбое) — без перехвата это
+  // роняет всю страницу через error.tsx вместо понятной ошибки в форме.
+  let result: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>;
+  try {
+    result = await supabase.auth.signInWithPassword(parsed.data);
+  } catch (err) {
+    console.error('Sign in request failed:', err);
+    return { error: NETWORK_ERROR_MESSAGE };
+  }
+
+  if (result.error) {
+    return { error: translateAuthError(result.error.message) };
   }
 
   redirect('/dashboard');
@@ -48,17 +61,24 @@ export async function signUpAction(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
-    email: parsed.data.email,
-    password: parsed.data.password,
-    options: {
-      data: { display_name: parsed.data.displayName },
-      emailRedirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
-    },
-  });
 
-  if (error) {
-    return { error: translateAuthError(error.message) };
+  let result: Awaited<ReturnType<typeof supabase.auth.signUp>>;
+  try {
+    result = await supabase.auth.signUp({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      options: {
+        data: { display_name: parsed.data.displayName },
+        emailRedirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+      },
+    });
+  } catch (err) {
+    console.error('Sign up request failed:', err);
+    return { error: NETWORK_ERROR_MESSAGE };
+  }
+
+  if (result.error) {
+    return { error: translateAuthError(result.error.message) };
   }
 
   return {
@@ -75,18 +95,25 @@ export async function signOutAction() {
 
 export async function signInWithGoogleAction(_formData: FormData) {
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
-    },
-  });
 
-  if (error || !data?.url) {
+  let result: Awaited<ReturnType<typeof supabase.auth.signInWithOAuth>>;
+  try {
+    result = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+      },
+    });
+  } catch (err) {
+    console.error('Google sign in request failed:', err);
+    redirect('/login?error=oauth_failed');
+  }
+
+  if (result.error || !result.data?.url) {
     redirect('/login?error=oauth_failed');
   }
 
   // На сервере supabase-js не может сам сделать window.location редирект
   // (нет window) — возвращает URL провайдера, и мы редиректим вручную.
-  redirect(data.url);
+  redirect(result.data.url);
 }
